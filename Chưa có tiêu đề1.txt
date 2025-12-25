@@ -1,0 +1,135 @@
+-- ==========================================
+-- Tác giả: Phi (Full Mod)
+local MyName = "Phisoclo" 
+-- ==========================================
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyButton = Instance.new("TextButton")
+local NoclipButton = Instance.new("TextButton")
+local SocLoButton = Instance.new("TextButton")
+local SpeedInput = Instance.new("TextBox")
+
+ScreenGui.Parent = game.CoreGui
+MainFrame.Name = "PhiVipHub"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.Size = UDim2.new(0, 200, 0, 220) -- Làm bảng dài ra tí
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -110)
+MainFrame.Draggable = true
+MainFrame.Active = true
+
+local MC_FONT = Enum.Font.Arcade
+
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Text = "PHI MOD VIP"
+Title.Font = MC_FONT
+Title.BackgroundColor3 = Color3.fromRGB(34, 177, 76)
+Title.TextColor3 = Color3.new(1, 1, 1)
+
+-- Nút Fly
+FlyButton.Parent = MainFrame
+FlyButton.Position = UDim2.new(0.1, 0, 0.2, 0)
+FlyButton.Size = UDim2.new(0.8, 0, 0.15, 0)
+FlyButton.Text = "FLY: OFF"
+FlyButton.Font = MC_FONT
+FlyButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+
+-- Nút Noclip
+NoclipButton.Parent = MainFrame
+NoclipButton.Position = UDim2.new(0.1, 0, 0.4, 0)
+NoclipButton.Size = UDim2.new(0.8, 0, 0.15, 0)
+NoclipButton.Text = "NOCLIP: OFF"
+NoclipButton.Font = MC_FONT
+NoclipButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+
+-- Nút Sóc Lọ (Lord Check)
+SocLoButton.Parent = MainFrame
+SocLoButton.Position = UDim2.new(0.1, 0, 0.6, 0)
+SocLoButton.Size = UDim2.new(0.8, 0, 0.15, 0)
+SocLoButton.Text = "SOC LO: OFF"
+SocLoButton.Font = MC_FONT
+SocLoButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+
+-- Ô Speed
+SpeedInput.Parent = MainFrame
+SpeedInput.Position = UDim2.new(0.1, 0, 0.82, 0)
+SpeedInput.Size = UDim2.new(0.8, 0, 0.12, 0)
+SpeedInput.Text = "50"
+SpeedInput.Font = MC_FONT
+SpeedInput.BackgroundColor3 = Color3.new(0,0,0)
+SpeedInput.TextColor3 = Color3.new(0,1,0)
+
+local plr = game.Players.LocalPlayer
+local flying = false
+local noclip = false
+local soclo = false
+
+-- LOGIC FLY
+FlyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    FlyButton.Text = flying and "FLY: ON" or "FLY: OFF"
+    FlyButton.BackgroundColor3 = flying and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(150, 0, 0)
+    
+    if flying then
+        local bg = Instance.new("BodyGyro", plr.Character.HumanoidRootPart)
+        local bv = Instance.new("BodyVelocity", plr.Character.HumanoidRootPart)
+        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+        spawn(function()
+            while flying do
+                bg.cframe = game.Workspace.CurrentCamera.CFrame
+                if plr.Character.Humanoid.MoveDirection.Magnitude > 0 then
+                    bv.velocity = game.Workspace.CurrentCamera.CFrame.LookVector * (tonumber(SpeedInput.Text) or 50)
+                else
+                    bv.velocity = Vector3.new(0, 0, 0)
+                end
+                plr.Character.Humanoid.PlatformStand = true
+                task.wait()
+            end
+            bg:Destroy()
+            bv:Destroy()
+            plr.Character.Humanoid.PlatformStand = false
+        end)
+    end
+end)
+
+-- LOGIC NOCLIP
+NoclipButton.MouseButton1Click:Connect(function()
+    noclip = not noclip
+    NoclipButton.Text = noclip and "NOCLIP: ON" or "NOCLIP: OFF"
+    NoclipButton.BackgroundColor3 = noclip and Color3.fromRGB(0, 150, 0) or Color3.fromRGB(100, 100, 100)
+end)
+
+game:GetService("RunService").Stepped:Connect(function()
+    if noclip and plr.Character then
+        for _, part in pairs(plr.Character:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+end)
+
+-- LOGIC SOC LO (LORD CHECK)
+SocLoButton.MouseButton1Click:Connect(function()
+    soclo = not soclo
+    SocLoButton.Text = soclo and "SOC LO: ON" or "SOC LO: OFF"
+    SocLoButton.BackgroundColor3 = soclo and Color3.fromRGB(200, 0, 200) or Color3.fromRGB(100, 100, 100)
+    
+    if soclo then
+        spawn(function()
+            while soclo do
+                pcall(function()
+                    plr.Character.Animate.Disabled = true
+                    for _, v in next, plr.Character.Humanoid:GetPlayingAnimationTracks() do v:Stop() end
+                    -- Cử động "Sóc lọ" thần thánh
+                    plr.Character.HumanoidRootPart.RootJoint.C0 = plr.Character.HumanoidRootPart.RootJoint.C0 * CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(math.random(-10,10)), 0, 0)
+                    plr.Character.Torso.Neck.C0 = plr.Character.Torso.Neck.C0 * CFrame.Angles(math.rad(math.random(-20,20)), 0, 0)
+                end)
+                task.wait(0.05)
+            end
+            plr.Character.Animate.Disabled = false
+        end)
+    end
+end)
